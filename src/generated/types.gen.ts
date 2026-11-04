@@ -52,6 +52,31 @@ export type ResetPasswordResponse = {
     expiresAt: number;
 };
 
+export type VerifyOtpRequest = {
+    /**
+     * Token hash from the magic link
+     */
+    tokenHash: string;
+};
+
+export type VerifyOtpResponse = {
+    accessToken: string;
+    refreshToken: string;
+    expiresAt: number;
+};
+
+export type SendLoginLinkRequest = {
+    email: string;
+    /**
+     * Page the magic link signs the user in to. Must be in Supabase Auth → Redirect URLs.
+     */
+    redirectTo: string;
+};
+
+export type SendLoginLinkResponse = {
+    success: boolean;
+};
+
 export type UserProfile = {
     id: string;
     email: string;
@@ -68,6 +93,9 @@ export type CreatePasswordRequest = {
 
 export type CreatePasswordResponse = {
     success: boolean;
+    accessToken: string;
+    refreshToken: string;
+    expiresAt: number;
 };
 
 export type KonnektiveCampaignProduct = {
@@ -1024,6 +1052,32 @@ export type AuthPublicControllerResetPasswordResponses = {
 };
 
 export type AuthPublicControllerResetPasswordResponse = AuthPublicControllerResetPasswordResponses[keyof AuthPublicControllerResetPasswordResponses];
+
+export type AuthPublicControllerVerifyOtpData = {
+    body: VerifyOtpRequest;
+    path?: never;
+    query?: never;
+    url: '/public-auth/verify-otp';
+};
+
+export type AuthPublicControllerVerifyOtpResponses = {
+    200: VerifyOtpResponse;
+};
+
+export type AuthPublicControllerVerifyOtpResponse = AuthPublicControllerVerifyOtpResponses[keyof AuthPublicControllerVerifyOtpResponses];
+
+export type AuthPublicControllerSendLoginLinkData = {
+    body: SendLoginLinkRequest;
+    path?: never;
+    query?: never;
+    url: '/public-auth/send-login-link';
+};
+
+export type AuthPublicControllerSendLoginLinkResponses = {
+    200: SendLoginLinkResponse;
+};
+
+export type AuthPublicControllerSendLoginLinkResponse = AuthPublicControllerSendLoginLinkResponses[keyof AuthPublicControllerSendLoginLinkResponses];
 
 export type AuthPrivateControllerGetProfileData = {
     body?: never;
