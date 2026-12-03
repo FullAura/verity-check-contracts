@@ -867,6 +867,15 @@ export type GeneratedReportResponse = {
     created_at: string;
 };
 
+export type ListReportStatistics = {
+    total: number;
+    totalThisWeek: number;
+    /**
+     * Only for reportType "phone"; null otherwise.
+     */
+    totalHighRisk: number | null;
+};
+
 export type ListPhoneReportItem = {
     reportId: string;
     phone: string;
@@ -882,6 +891,12 @@ export type ListPhoneReportItem = {
     riskScore: number;
     ownerIdentified: boolean;
     createdAt: string;
+};
+
+export type ListPhoneReportsResponse = {
+    stats: ListReportStatistics;
+    nextCursor: string | null;
+    recentLookups: Array<ListPhoneReportItem>;
 };
 
 export type ImageReportResult = {
@@ -906,22 +921,10 @@ export type ListImageReportItem = {
     images: Array<ImageReportResult>;
 };
 
-export type ListReportStatistics = {
-    total: number;
-    totalThisWeek: number;
-    /**
-     * Only for reportType "phone"; null otherwise.
-     */
-    totalHighRisk: number | null;
-};
-
-export type ListReportsResponse = {
-    /**
-     * ListPhoneReportItem[] for reportType "phone", ListImageReportItem[] for "image".
-     */
-    recentLookups: Array<ListPhoneReportItem | ListImageReportItem>;
+export type ListImageReportsResponse = {
     stats: ListReportStatistics;
     nextCursor: string | null;
+    recentLookups: Array<ListImageReportItem>;
 };
 
 export type GetReportResponse = {
@@ -1576,7 +1579,7 @@ export type PlatformPrivateControllerListReportsData = {
 };
 
 export type PlatformPrivateControllerListReportsResponses = {
-    200: ListReportsResponse;
+    200: ListPhoneReportsResponse | ListImageReportsResponse;
 };
 
 export type PlatformPrivateControllerListReportsResponse = PlatformPrivateControllerListReportsResponses[keyof PlatformPrivateControllerListReportsResponses];
