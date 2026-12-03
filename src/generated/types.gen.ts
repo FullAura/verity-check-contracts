@@ -919,6 +919,7 @@ export type ListImageReportItem = {
      * Stored match images, highest score first.
      */
     images: Array<ImageReportResult>;
+    createdAt: string;
 };
 
 export type ListImageReportsResponse = {
