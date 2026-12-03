@@ -867,7 +867,7 @@ export type GeneratedReportResponse = {
     created_at: string;
 };
 
-export type ListReportItem = {
+export type ListPhoneReportItem = {
     reportId: string;
     phone: string;
     /**
@@ -884,16 +884,42 @@ export type ListReportItem = {
     createdAt: string;
 };
 
+export type ImageReportResult = {
+    /**
+     * Match score (higher = closer).
+     */
+    score: number;
+    /**
+     * Signed URL of our stored copy of the match image (expires after 1 hour).
+     */
+    url: string;
+};
+
+export type ListImageReportItem = {
+    /**
+     * image_reports.id
+     */
+    reportId: string;
+    /**
+     * Stored match images, highest score first.
+     */
+    images: Array<ImageReportResult>;
+};
+
 export type ListReportStatistics = {
     total: number;
     totalThisWeek: number;
-    totalHighRisk: {
-        [key: string]: unknown;
-    };
+    /**
+     * Only for reportType "phone"; null otherwise.
+     */
+    totalHighRisk: number | null;
 };
 
 export type ListReportsResponse = {
-    recentLookups: Array<ListReportItem>;
+    /**
+     * ListPhoneReportItem[] for reportType "phone", ListImageReportItem[] for "image".
+     */
+    recentLookups: Array<ListPhoneReportItem | ListImageReportItem>;
     stats: ListReportStatistics;
     nextCursor: string | null;
 };
