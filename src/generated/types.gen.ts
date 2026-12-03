@@ -693,60 +693,6 @@ export type PhoneLookupResponse = {
     } | null;
 };
 
-export type TestScrapeRequest = {
-    phone: string;
-};
-
-export type TestScrapeOwnerSource = {
-    url: string;
-    /**
-     * Quote from the page linking the owner to the number.
-     */
-    evidence: string;
-};
-
-export type TestScrapeOwner = {
-    name: string;
-    type: 'person' | 'business';
-    location: string | null;
-    /**
-     * Highest confidence any page gave.
-     */
-    confidence: 'high' | 'medium' | 'low';
-    /**
-     * Possible postal addresses.
-     */
-    addresses: Array<string>;
-    /**
-     * Possible email addresses.
-     */
-    emails: Array<string>;
-    /**
-     * Possible relatives / household members (names).
-     */
-    relatives: Array<string>;
-    /**
-     * Pages naming this owner.
-     */
-    sources: Array<TestScrapeOwnerSource>;
-};
-
-export type TestScrapeResponse = {
-    phone: string;
-    /**
-     * The Google query run; null when nothing was found.
-     */
-    query: string | null;
-    /**
-     * Pages fetched successfully out of the top 10 results.
-     */
-    pagesChecked: number;
-    /**
-     * Possible owners, most-corroborated first. Empty when none were found.
-     */
-    owners: Array<TestScrapeOwner>;
-};
-
 export type GenerateReportRequest = {
     /**
      * Phone number in E.164
@@ -941,7 +887,9 @@ export type ListReportItem = {
 export type ListReportStatistics = {
     total: number;
     totalThisWeek: number;
-    totalHighRisk: number;
+    totalHighRisk: {
+        [key: string]: unknown;
+    };
 };
 
 export type ListReportsResponse = {
@@ -973,6 +921,136 @@ export type GetReportResponse = {
      * Possible owners found on the web (non-US).
      */
     webOwners: WebOwnersReport | null;
+};
+
+export type LookupImageRequest = {
+    /**
+     * One image: jpg, png, webp, gif, bmp, tiff or heic/heif (iPhone). Max 15 MB.
+     */
+    image: Blob | File;
+};
+
+export type TineyeBacklinkResponse = {
+    /**
+     * URL of the matching image.
+     */
+    url: string;
+    /**
+     * Page the image appears on.
+     */
+    backlink: string;
+    /**
+     * YYYY-MM-DD
+     */
+    crawl_date: string;
+    image_name?: string;
+};
+
+export type TineyeMatchResponse = {
+    image_url: string;
+    domain: string;
+    /**
+     * Match score (higher = closer match).
+     */
+    score: number;
+    width: number;
+    height: number;
+    size: number;
+    format: string;
+    filesize: number;
+    /**
+     * URL of an overlay image comparing the match with the query image.
+     */
+    overlay: string;
+    tags: Array<string>;
+    backlinks: Array<TineyeBacklinkResponse>;
+    /**
+     * Storage object id of our copy of the matching image (only for matches scoring above 70).
+     */
+    file_id?: string;
+    /**
+     * Path of that copy in the image-report-results bucket.
+     */
+    file_path?: string;
+};
+
+export type TineyeResultsResponse = {
+    matches: Array<TineyeMatchResponse>;
+};
+
+export type TineyeReportResponse = {
+    code: number;
+    messages: Array<string>;
+    /**
+     * Search statistics (totals, timing).
+     */
+    stats: {
+        [key: string]: unknown;
+    };
+    results: TineyeResultsResponse;
+};
+
+export type FacecheckidItemResponse = {
+    /**
+     * Match score (higher = closer).
+     */
+    score: number;
+    /**
+     * Page where the matching face was found.
+     */
+    url: string;
+    /**
+     * Thumbnail of the matching face (base64 image). Absent once it is stored (see file_id).
+     */
+    base64?: string;
+    index: number;
+    guid?: string;
+    /**
+     * Storage object id of our copy of the thumbnail (only for matches scoring above 70).
+     */
+    file_id?: string;
+    /**
+     * Path of that copy in the image-report-results bucket.
+     */
+    file_path?: string;
+};
+
+export type FacecheckidOutputResponse = {
+    items: Array<FacecheckidItemResponse>;
+};
+
+export type FacecheckidReportResponse = {
+    error: string | null;
+    code: string | null;
+    message: string | null;
+    progress: number | null;
+    output: FacecheckidOutputResponse | null;
+};
+
+export type LookupImageResponse = {
+    reportId: string;
+    createdAt: string;
+    /**
+     * TinEye reverse image search result.
+     */
+    tineye: TineyeReportResponse | null;
+    /**
+     * FaceCheck.ID face search result.
+     */
+    facecheckid: FacecheckidReportResponse | null;
+};
+
+export type GetImageReportResponse = {
+    reportId: string;
+    createdAt: string;
+    /**
+     * TinEye reverse image search result.
+     */
+    tineye: TineyeReportResponse | null;
+    /**
+     * FaceCheck.ID face search result.
+     */
+    facecheckid: FacecheckidReportResponse | null;
 };
 
 export type AppControllerGetData = {
@@ -1441,19 +1519,6 @@ export type PlatformPublicControllerLookupPhoneResponses = {
 
 export type PlatformPublicControllerLookupPhoneResponse = PlatformPublicControllerLookupPhoneResponses[keyof PlatformPublicControllerLookupPhoneResponses];
 
-export type PlatformPublicControllerTestScrapeData = {
-    body: TestScrapeRequest;
-    path?: never;
-    query?: never;
-    url: '/public-platform/test-scrape';
-};
-
-export type PlatformPublicControllerTestScrapeResponses = {
-    200: TestScrapeResponse;
-};
-
-export type PlatformPublicControllerTestScrapeResponse = PlatformPublicControllerTestScrapeResponses[keyof PlatformPublicControllerTestScrapeResponses];
-
 export type PlatformPrivateControllerGenerateReportData = {
     body: GenerateReportRequest;
     path?: never;
@@ -1475,6 +1540,10 @@ export type PlatformPrivateControllerListReportsData = {
          * nextCursor from the previous page; omit for the first page.
          */
         cursor?: string;
+        /**
+         * report type (phone, image, email, address)
+         */
+        reportType: string;
         limit: number;
     };
     url: '/private-platform/reports';
@@ -1500,3 +1569,31 @@ export type PlatformPrivateControllerGetReportResponses = {
 };
 
 export type PlatformPrivateControllerGetReportResponse = PlatformPrivateControllerGetReportResponses[keyof PlatformPrivateControllerGetReportResponses];
+
+export type PlatformPrivateControllerLookupImageData = {
+    body: LookupImageRequest;
+    path?: never;
+    query?: never;
+    url: '/private-platform/lookup-image';
+};
+
+export type PlatformPrivateControllerLookupImageResponses = {
+    200: LookupImageResponse;
+};
+
+export type PlatformPrivateControllerLookupImageResponse = PlatformPrivateControllerLookupImageResponses[keyof PlatformPrivateControllerLookupImageResponses];
+
+export type PlatformPrivateControllerGetImageReportData = {
+    body?: never;
+    path: {
+        reportId: string;
+    };
+    query?: never;
+    url: '/private-platform/reports/images/{reportId}';
+};
+
+export type PlatformPrivateControllerGetImageReportResponses = {
+    200: GetImageReportResponse;
+};
+
+export type PlatformPrivateControllerGetImageReportResponse = PlatformPrivateControllerGetImageReportResponses[keyof PlatformPrivateControllerGetImageReportResponses];
