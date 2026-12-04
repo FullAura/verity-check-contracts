@@ -1002,6 +1002,10 @@ export type TineyeMatchResponse = {
      * Path of that copy in the image-report-results bucket.
      */
     file_path?: string;
+    /**
+     * Signed URL of our stored copy (expires after 1 hour). Only on GET reports/images/:reportId, for matches with a stored copy.
+     */
+    signed_url?: string;
 };
 
 export type TineyeResultsResponse = {
@@ -1043,6 +1047,10 @@ export type FacecheckidItemResponse = {
      * Path of that copy in the image-report-results bucket.
      */
     file_path?: string;
+    /**
+     * Signed URL of our stored copy (expires after 1 hour). Only on GET reports/images/:reportId, for matches with a stored copy.
+     */
+    signed_url?: string;
 };
 
 export type FacecheckidOutputResponse = {
@@ -1430,6 +1438,10 @@ export type PaymentsPublicControllerThreedsCallbackData = {
         lastName?: string;
         sid?: string;
         language?: string;
+        /**
+         * Checkout c1 (funnel name, e.g. 'reverse-image-lookup') — purchase event `funnel`
+         */
+        c1?: string;
         errorMsg?: string;
     };
     url: '/public-payments/3ds-callback';
@@ -1605,6 +1617,13 @@ export type PlatformPrivateControllerLookupImageData = {
     path?: never;
     query?: never;
     url: '/private-platform/lookup-image';
+};
+
+export type PlatformPrivateControllerLookupImageErrors = {
+    /**
+     * Image lookup limit reached (trial: 3 lookups during the 7-day trial; otherwise 500 per rolling 30 days), or the search is currently unavailable. metadata: { limit, periodDays, trial }.
+     */
+    429: unknown;
 };
 
 export type PlatformPrivateControllerLookupImageResponses = {
