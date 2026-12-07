@@ -1078,6 +1078,37 @@ export type LookupImageResponse = {
     facecheckid: FacecheckidReportResponse | null;
 };
 
+export type GetLookupUsage = {
+    /**
+     * Max image lookups in the current period (3 on a trial, otherwise 500).
+     */
+    limit: number;
+    /**
+     * Image lookups made in the current period, including ones still running.
+     */
+    used: number;
+    /**
+     * Image lookups left in the current period (limit − used, never below 0).
+     */
+    remaining: number;
+    /**
+     * True during the 7-day trial — the client can offer an upgrade.
+     */
+    trial: boolean;
+    /**
+     * Period length in days: 7 on a trial (from its start), otherwise a rolling 30.
+     */
+    periodDays: number;
+    /**
+     * ISO date the current period counts from (trial start, or 30 days ago).
+     */
+    periodStart: string;
+};
+
+export type GetLookupUsageResponse = {
+    image: GetLookupUsage;
+};
+
 export type GetImageReportResponse = {
     reportId: string;
     createdAt: string;
@@ -1631,6 +1662,19 @@ export type PlatformPrivateControllerLookupImageResponses = {
 };
 
 export type PlatformPrivateControllerLookupImageResponse = PlatformPrivateControllerLookupImageResponses[keyof PlatformPrivateControllerLookupImageResponses];
+
+export type PlatformPrivateControllerGetImageLookupUsageData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/private-platform/lookup-usage';
+};
+
+export type PlatformPrivateControllerGetImageLookupUsageResponses = {
+    200: GetLookupUsageResponse;
+};
+
+export type PlatformPrivateControllerGetImageLookupUsageResponse = PlatformPrivateControllerGetImageLookupUsageResponses[keyof PlatformPrivateControllerGetImageLookupUsageResponses];
 
 export type PlatformPrivateControllerGetImageReportData = {
     body?: never;
