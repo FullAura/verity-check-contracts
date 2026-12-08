@@ -75,6 +75,18 @@ export type SendLoginLinkRequest = {
 
 export type SendLoginLinkResponse = {
     success: boolean;
+    accessToken?: string;
+    refreshToken?: string;
+    expiresAt?: number;
+};
+
+export type SocialLoginRequest = {
+    provider: 'google' | 'facebook' | 'apple' | 'microsoft';
+    redirectTo: string;
+};
+
+export type SocialLoginResponse = {
+    url: string;
 };
 
 export type UserProfile = {
@@ -1225,6 +1237,19 @@ export type AuthPublicControllerSendLoginLinkResponses = {
 };
 
 export type AuthPublicControllerSendLoginLinkResponse = AuthPublicControllerSendLoginLinkResponses[keyof AuthPublicControllerSendLoginLinkResponses];
+
+export type AuthPublicControllerSocialLoginData = {
+    body: SocialLoginRequest;
+    path?: never;
+    query?: never;
+    url: '/public-auth/social-login';
+};
+
+export type AuthPublicControllerSocialLoginResponses = {
+    200: SocialLoginResponse;
+};
+
+export type AuthPublicControllerSocialLoginResponse = AuthPublicControllerSocialLoginResponses[keyof AuthPublicControllerSocialLoginResponses];
 
 export type AuthPrivateControllerGetProfileData = {
     body?: never;
